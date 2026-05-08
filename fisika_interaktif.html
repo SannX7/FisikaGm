@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FISIS — Belajar Fisika Interaktif</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0a0f;
+  --bg2:#12121a;
+  --bg3:#1a1a26;
+  --card:#1e1e2e;
+  --card2:#252538;
+  --border:#2e2e4a;
+  --accent:#7c6aff;
+  --accent2:#a855f7;
+  --green:#22d3a0;
+  --red:#ff4d6d;
+  --yellow:#fbbf24;
+  --orange:#fb923c;
+  --text:#e8e8f0;
+  --muted:#8888aa;
+  --dim:#5555770;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;min-height:100vh;overflow-x:hidden}
+
+/* NOISE */
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");opacity:0.4;pointer-events:none;z-index:0}
+
+/* HEADER */
+header{position:sticky;top:0;z-index:100;background:rgba(10,10,15,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 24px}
+.header-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-1px}
+.logo span{color:var(--green);-webkit-text-fill-color:var(--green)}
+nav{display:flex;gap:4px}
+nav button{background:none;border:none;color:var(--muted);cursor:pointer;padding:8px 16px;border-radius:8px;font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:500;transition:all .2s}
+nav button:hover{background:var(--bg3);color:var(--text)}
+nav button.active{background:var(--accent);color:#fff}
+
+/* HERO */
+.hero{max-width:1200px;margin:0 auto;padding:80px 24px 40px;text-align:center;position:relative;z-index:1}
+.hero h1{font-family:'Syne',sans-serif;font-size:clamp(36px,6vw,72px);font-weight:800;line-height:1;background:linear-gradient(135deg,#fff 0%,var(--accent) 50%,var(--green) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:16px}
+.hero p{color:var(--muted);font-size:18px;max-width:500px;margin:0 auto 40px;line-height:1.6}
+.hero-badges{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:48px}
+.badge{padding:6px 16px;border-radius:20px;font-size:13px;font-weight:500;border:1px solid}
+.badge.purple{background:rgba(124,106,255,0.1);border-color:rgba(124,106,255,0.3);color:var(--accent)}
+.badge.green{background:rgba(34,211,160,0.1);border-color:rgba(34,211,160,0.3);color:var(--green)}
+.badge.orange{background:rgba(251,146,60,0.1);border-color:rgba(251,146,60,0.3);color:var(--orange)}
+
+/* STATS ROW */
+.stats{display:flex;gap:16px;justify-content:center;margin-bottom:60px;flex-wrap:wrap}
+.stat{text-align:center;padding:16px 24px;background:var(--card);border:1px solid var(--border);border-radius:12px}
+.stat-num{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--accent)}
+.stat-label{font-size:12px;color:var(--muted);margin-top:2px}
+
+/* SECTION */
+.section{display:none;max-width:1200px;margin:0 auto;padding:0 24px 80px;position:relative;z-index:1}
+.section.active{display:block}
+.section-title{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;margin-bottom:8px}
+.section-sub{color:var(--muted);font-size:15px;margin-bottom:32px}
+
+/* TOPIC GRID */
+.topic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-bottom:40px}
+.topic-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;cursor:pointer;transition:all .25s;position:relative;overflow:hidden}
+.topic-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--accent-color,var(--accent))11,transparent);opacity:0;transition:opacity .3s}
+.topic-card:hover{border-color:var(--accent-color,var(--accent));transform:translateY(-2px)}
+.topic-card:hover::before{opacity:1}
+.topic-icon{font-size:32px;margin-bottom:12px}
+.topic-card h3{font-size:17px;font-weight:600;margin-bottom:6px}
+.topic-card p{font-size:13px;color:var(--muted);line-height:1.5}
+.topic-tag{display:inline-block;margin-top:12px;padding:3px 10px;border-radius:6px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;background:rgba(124,106,255,0.15);color:var(--accent)}
+
+/* MATERI PANEL */
+.materi-panel{display:none;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:32px;margin-top:20px;animation:fadeIn .3s ease}
+.materi-panel.open{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.back-btn{background:none;border:1px solid var(--border);color:var(--muted);cursor:pointer;padding:8px 16px;border-radius:8px;font-family:'Space Grotesk',sans-serif;font-size:13px;margin-bottom:20px;transition:all .2s;display:inline-flex;align-items:center;gap:6px}
+.back-btn:hover{border-color:var(--accent);color:var(--accent)}
+.materi-title{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;margin-bottom:20px}
+
+/* TABS */
+.tabs{display:flex;gap:4px;background:var(--bg3);border-radius:10px;padding:4px;margin-bottom:24px;width:fit-content}
+.tab{background:none;border:none;color:var(--muted);cursor:pointer;padding:8px 18px;border-radius:7px;font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:500;transition:all .2s}
+.tab.active{background:var(--card2);color:var(--text)}
+
+/* CONTENT */
+.content-block{display:none}
+.content-block.active{display:block}
+
+.formula-box{background:var(--bg3);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:10px;padding:20px;margin:16px 0;font-family:'JetBrains Mono',monospace}
+.formula-main{font-size:22px;color:var(--accent);font-weight:500;margin-bottom:12px;letter-spacing:1px}
+.formula-vars{font-size:13px;color:var(--muted);line-height:1.8}
+.formula-vars span{color:var(--green)}
+
+.info-block{padding:16px 20px;border-radius:10px;margin:16px 0;border-left:4px solid}
+.info-block.tip{background:rgba(34,211,160,0.08);border-color:var(--green)}
+.info-block.tip .info-label{color:var(--green);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.info-block.warning{background:rgba(251,191,36,0.08);border-color:var(--yellow)}
+.info-block.warning .info-label{color:var(--yellow);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.info-block.fast{background:rgba(168,85,247,0.08);border-color:var(--accent2)}
+.info-block.fast .info-label{color:var(--accent2);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.info-block p{font-size:14px;line-height:1.7;color:var(--text)}
+
+.step-list{list-style:none;margin:16px 0}
+.step-list li{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px;font-size:14px;line-height:1.6}
+.step-list li .step-num{width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+
+.example-box{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:20px;margin:16px 0}
+.example-box h4{font-size:14px;color:var(--orange);font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.example-box p,.example-box li{font-size:14px;line-height:1.7;color:var(--muted)}
+.example-box .answer{color:var(--green);font-family:'JetBrains Mono',monospace;font-size:15px;margin-top:8px;font-weight:500}
+
+/* INTERACTIVE CALC */
+.calc-section{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:20px;margin:16px 0}
+.calc-section h4{font-size:14px;font-weight:600;margin-bottom:16px;color:var(--yellow)}
+.calc-row{display:flex;gap:12px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.calc-row label{font-size:13px;color:var(--muted);min-width:120px}
+.calc-row input{background:var(--card2);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:14px;width:120px;outline:none;transition:border-color .2s}
+.calc-row input:focus{border-color:var(--accent)}
+.calc-row .unit{font-size:13px;color:var(--muted);font-family:'JetBrains Mono',monospace}
+.calc-btn{background:var(--accent);color:#fff;border:none;padding:10px 20px;border-radius:8px;font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;margin-top:8px}
+.calc-btn:hover{background:var(--accent2);transform:translateY(-1px)}
+.calc-result{margin-top:14px;padding:14px;background:rgba(34,211,160,0.08);border:1px solid rgba(34,211,160,0.2);border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:15px;color:var(--green);display:none}
+
+/* GAME MODE */
+#game-section{background:var(--bg);min-height:80vh}
+.game-hero{text-align:center;padding:60px 24px 40px;position:relative;z-index:1}
+.game-hero h2{font-family:'Syne',sans-serif;font-size:clamp(28px,5vw,56px);font-weight:800;margin-bottom:12px;background:linear-gradient(135deg,var(--yellow),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.game-hero p{color:var(--muted);font-size:16px;margin-bottom:32px}
+
+/* MODE SELECT */
+.mode-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;max-width:900px;margin:0 auto 40px}
+.mode-card{background:var(--card);border:2px solid var(--border);border-radius:16px;padding:24px;cursor:pointer;transition:all .25s;text-align:center}
+.mode-card:hover{transform:translateY(-4px);border-color:var(--accent)}
+.mode-card.selected{border-color:var(--accent);background:rgba(124,106,255,0.1)}
+.mode-icon{font-size:40px;margin-bottom:12px}
+.mode-card h3{font-size:16px;font-weight:600;margin-bottom:6px}
+.mode-card p{font-size:13px;color:var(--muted)}
+
+/* TOPIC SELECT */
+.topic-select-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;max-width:900px;margin:0 auto 32px}
+.ts-btn{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;cursor:pointer;text-align:center;transition:all .2s;font-family:'Space Grotesk',sans-serif}
+.ts-btn:hover,.ts-btn.selected{background:rgba(124,106,255,0.15);border-color:var(--accent)}
+.ts-btn .ts-icon{font-size:24px;margin-bottom:6px}
+.ts-btn .ts-label{font-size:13px;font-weight:500;color:var(--text)}
+
+/* START BTN */
+.start-btn{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;padding:14px 40px;border-radius:12px;font-family:'Syne',sans-serif;font-size:18px;font-weight:700;cursor:pointer;transition:all .25s;display:block;margin:0 auto;letter-spacing:-0.5px}
+.start-btn:hover{transform:translateY(-3px);box-shadow:0 12px 40px rgba(124,106,255,0.4)}
+.start-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+/* QUIZ ARENA */
+.quiz-arena{max-width:800px;margin:0 auto;padding:0 24px;display:none}
+.quiz-arena.active{display:block}
+
+/* HUD */
+.hud{display:flex;gap:16px;margin-bottom:32px;flex-wrap:wrap}
+.hud-item{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 16px;flex:1;min-width:80px;text-align:center}
+.hud-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.hud-val{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:500}
+.hud-val.score{color:var(--yellow)}
+.hud-val.streak{color:var(--orange)}
+.hud-val.timer{color:var(--green)}
+.hud-val.timer.warn{color:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* PROGRESS BAR */
+.progress-bar{height:4px;background:var(--bg3);border-radius:2px;margin-bottom:24px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--green));border-radius:2px;transition:width .4s ease}
+
+/* QUESTION CARD */
+.q-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:28px;margin-bottom:20px;min-height:120px}
+.q-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:6px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:16px}
+.q-badge.easy{background:rgba(34,211,160,0.15);color:var(--green)}
+.q-badge.medium{background:rgba(251,191,36,0.15);color:var(--yellow)}
+.q-badge.hard{background:rgba(255,77,109,0.15);color:var(--red)}
+.q-text{font-size:18px;font-weight:500;line-height:1.6;color:var(--text)}
+.q-formula{font-family:'JetBrains Mono',monospace;font-size:15px;color:var(--accent);background:var(--bg3);padding:8px 12px;border-radius:8px;margin-top:10px;display:inline-block}
+
+/* OPTIONS */
+.options-grid{display:grid;gap:12px;margin-bottom:24px}
+.opt-btn{background:var(--card2);border:2px solid var(--border);border-radius:14px;padding:16px 20px;cursor:pointer;text-align:left;font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:500;color:var(--text);transition:all .2s;display:flex;align-items:center;gap:14px}
+.opt-btn:not(.disabled):hover{border-color:var(--accent);background:rgba(124,106,255,0.08);transform:translateX(4px)}
+.opt-btn.correct{border-color:var(--green);background:rgba(34,211,160,0.12);color:var(--green)}
+.opt-btn.wrong{border-color:var(--red);background:rgba(255,77,109,0.08);color:var(--red)}
+.opt-btn.disabled{cursor:not-allowed;opacity:.7}
+.opt-key{width:32px;height:32px;border-radius:8px;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:500;flex-shrink:0;transition:all .2s;color:var(--muted)}
+.opt-btn.correct .opt-key{background:var(--green);border-color:var(--green);color:#fff}
+.opt-btn.wrong .opt-key{background:var(--red);border-color:var(--red);color:#fff}
+
+/* EXPLANATION */
+.explanation{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px;display:none;animation:fadeIn .3s ease}
+.explanation.show{display:block}
+.exp-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;color:var(--green)}
+.exp-text{font-size:14px;line-height:1.7;color:var(--muted)}
+.exp-formula{font-family:'JetBrains Mono',monospace;color:var(--accent);font-size:13px;background:var(--card);padding:6px 10px;border-radius:6px;display:inline-block;margin-top:6px}
+
+/* NEXT BTN */
+.next-btn{background:var(--accent);color:#fff;border:none;padding:12px 28px;border-radius:10px;font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:600;cursor:pointer;transition:all .2s;display:none}
+.next-btn.show{display:inline-flex;align-items:center;gap:8px}
+.next-btn:hover{background:var(--accent2);transform:translateY(-2px)}
+
+/* RESULT */
+.result-card{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:40px;text-align:center;display:none;animation:fadeIn .5s ease}
+.result-card.show{display:block}
+.result-emoji{font-size:64px;margin-bottom:16px}
+.result-title{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;margin-bottom:8px}
+.result-sub{color:var(--muted);font-size:16px;margin-bottom:32px}
+.result-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:32px}
+.rs-item{background:var(--bg3);border-radius:12px;padding:16px}
+.rs-val{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--accent)}
+.rs-label{font-size:12px;color:var(--muted);margin-top:4px}
+.result-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.r-btn{padding:12px 24px;border-radius:10px;font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:600;cursor:pointer;transition:all .2s}
+.r-btn.primary{background:var(--accent);color:#fff;border:none}
+.r-btn.secondary{background:none;color:var(--text);border:1px solid var(--border)}
+.r-btn:hover{opacity:.85;transform:translateY(-2px)}
+
+/* FEEDBACK TOAST */
+.feedback-toast{position:fixed;top:80px;right:24px;padding:14px 20px;border-radius:12px;font-weight:600;font-size:15px;z-index:999;transform:translateX(200%);transition:transform .3s ease;display:flex;align-items:center;gap:10px}
+.feedback-toast.correct{background:var(--green);color:#000}
+.feedback-toast.wrong{background:var(--red);color:#fff}
+.feedback-toast.show{transform:translateX(0)}
+
+/* COMBO FLASH */
+.combo-flash{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);background:linear-gradient(135deg,var(--yellow),var(--orange));color:#000;padding:12px 24px;border-radius:12px;font-family:'Syne',sans-serif;font-size:24px;font-weight:800;z-index:998;transition:all .4s cubic-bezier(.34,1.56,.64,1);pointer-events:none}
+.combo-flash.show{transform:translate(-50%,-50%) scale(1)}
+.combo-flash.hide{transform:translate(-50%,-50%) scale(0);opacity:0}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* RESPONSIVE */
+@media(max-width:600px){
+  .hero h1{font-size:36px}
+  .stats{gap:8px}
+  .stat{padding:12px 16px}
+  .topic-grid{grid-template-columns:1fr}
+  .result-stats{grid-template-columns:1fr;gap:8px}
+  .tabs{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">FISI<span>S</span></div>
+    <nav>
+      <button class="active" onclick="showPage('home')">🏠 Home</button>
+      <button onclick="showPage('materi')">📚 Materi</button>
+      <button onclick="showPage('game')">🎮 Game Mode</button>
+    </nav>
+  </div>
+</header>
+
+<div id="feedback-toast" class="feedback-toast">✓ Betul!</div>
+<div id="combo-flash" class="combo-flash">🔥 COMBO x3!</div>
+
+<!-- HOME -->
+<div id="home-section" class="active">
+  <div class="hero">
+    <h1>Belajar Fisika<br>jadi Seru</h1>
+    <p>Materi lengkap, rumus jelas, cara cepat, dan game latsoal yang bikin nagih 🚀</p>
+    <div class="hero-badges">
+      <span class="badge purple">⚡ 8 Materi Pokok</span>
+      <span class="badge green">🧪 Kalkulator Interaktif</span>
+      <span class="badge orange">🎮 Mode Game</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-num">8</div><div class="stat-label">Bab Materi</div></div>
+      <div class="stat"><div class="stat-num">60+</div><div class="stat-label">Soal Latihan</div></div>
+      <div class="stat"><div class="stat-num">∞</div><div class="stat-label">Semangat Belajar</div></div>
+    </div>
+    <button class="start-btn" onclick="showPage('materi')">Mulai Belajar →</button>
+  </div>
+</div>
+
+<!-- MATERI -->
+<div id="materi-section" class="section">
+  <div class="section-title">📚 Materi Fisika</div>
+  <div class="section-sub">Klik topik untuk buka materi lengkap dengan rumus, pembahasan, dan cara cepat</div>
+
+  <div class="topic-grid" id="topic-grid">
+    <div class="topic-card" onclick="openMateri('gerak')" style="--accent-color:#7c6aff">
+      <div class="topic-icon">🏃</div>
+      <h3>Gerak Lurus</h3>
+      <p>Kinematika, GLB, GLBB, gerak vertikal</p>
+      <span class="topic-tag">Mekanika</span>
+    </div>
+    <div class="topic-card" onclick="openMateri('gaya')" style="--accent-color:#22d3a0">
+      <div class="topic-icon">⚡</div>
+      <h3>Gaya & Hukum Newton</h3>
+      <p>3 hukum Newton, gaya gesek, tegangan tali</p>
+      <span class="topic-tag">Mekanika</span>
+    </div>
+    <div class="topic-card" onclick="openMateri('energi')" style="--accent-color:#fbbf24">
+      <div class="topic-icon">🔋</div>
+      <h3>Usaha & Energi</h3>
+      <p>Usaha, energi kinetik, potensial, hukum kekekalan</p>
+      <span class="topic-tag">Energi</span>
+    </div>
+    <div class="topic-card" onclick="openMateri('gelombang')" style="--accent-color:#fb923c">
+      <div class="topic-icon">〰️</div>
+      <h3>Gelombang & Bunyi</h3>
+      <p>Frekuensi, cepat rambat, panjang gelombang</p>
+      <span class="topic-tag">Gelombang</span>
+    </div>
+    <div class="topic-card" onclick="openMateri('listrik')" style="--accent-color:#a855f7">
+      <div class="topic-icon">💡</div>
+      <h3>Listrik Statis & Dinamis</h3>
+      <p>Coulomb, Ohm, Kirchhoff, rangkaian listrik</p>
+      <span class="topic-tag">Listrik</span>
+    </div>
+    <div class="topic-card" onclick="openMateri('optik')" style="--accent-color:#06b6d4">
+      <div class="topic-icon">🔭</div>
+      <h3>Optika</h3>
+      <p>Cermin, lensa, pembiasan, alat optik</p>
+      <span class="topic-tag">Cahaya</span>
+    </div>
+    <div class="topic-card" onclick="openMateri('termodinamika')" style="--accent-color:#ef4444">
+      <div class="topic-icon">🌡️</div>
+      <h3>Termodinamika</h3>
+      <p>Suhu, kalor, gas ideal, hukum termodinamika</p>
+      <span class="topic-tag">Panas</span>
+    </div>
+    <div class="topic-card" onclick="openMateri('gravitasi')" style="--accent-color:#10b981">
+      <div class="topic-icon">🌍</div>
+      <h3>Gravitasi</h3>
+      <p>Hukum gravitasi Newton, orbit, kecepatan kosmik</p>
+      <span class="topic-tag">Mekanika</span>
+    </div>
+  </div>
+
+  <div class="materi-panel" id="materi-panel">
+    <button class="back-btn" onclick="closeMateri()">← Kembali ke daftar</button>
+    <div class="materi-title" id="materi-title">—</div>
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('rumus',this)">📐 Rumus</button>
+      <button class="tab" onclick="switchTab('pembahasan',this)">📖 Pembahasan</button>
+      <button class="tab" onclick="switchTab('capaket',this)">⚡ Cara Cepat</button>
+      <button class="tab" onclick="switchTab('kalkulator',this)">🧮 Kalkulator</button>
+    </div>
+    <div id="tab-rumus" class="content-block active" id="content-rumus"></div>
+    <div id="tab-pembahasan" class="content-block"></div>
+    <div id="tab-capaket" class="content-block"></div>
+    <div id="tab-kalkulator" class="content-block"></div>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="game-section" class="section">
+  <div id="game-setup">
+    <div class="game-hero">
+      <h2>⚡ Game Mode</h2>
+      <p>Uji pemahaman fisikamu dengan latsoal interaktif. Kumpulkan poin, bangun streak, raih combo!</p>
+    </div>
+    <div style="max-width:900px;margin:0 auto;padding:0 24px">
+      <p style="font-size:13px;color:var(--muted);text-align:center;margin-bottom:16px;text-transform:uppercase;letter-spacing:.5px">Pilih Mode</p>
+      <div class="mode-grid">
+        <div class="mode-card selected" onclick="selectMode('classic',this)">
+          <div class="mode-icon">📝</div>
+          <h3>Classic</h3>
+          <p>10 soal, tanpa timer, santai</p>
+        </div>
+        <div class="mode-card" onclick="selectMode('speed',this)">
+          <div class="mode-icon">⏱️</div>
+          <h3>Speed Run</h3>
+          <p>15 detik/soal, cepat!</p>
+        </div>
+        <div class="mode-card" onclick="selectMode('survival',this)">
+          <div class="mode-icon">❤️</div>
+          <h3>Survival</h3>
+          <p>3 nyawa, sampai habis</p>
+        </div>
+      </div>
+
+      <p style="font-size:13px;color:var(--muted);text-align:center;margin-bottom:16px;text-transform:uppercase;letter-spacing:.5px">Pilih Topik</p>
+      <div class="topic-select-grid">
+        <div class="ts-btn selected" onclick="toggleTopic('all',this)" data-topic="all">
+          <div class="ts-icon">🌀</div>
+          <div class="ts-label">Semua Topik</div>
+        </div>
+        <div class="ts-btn" onclick="toggleTopic('gerak',this)" data-topic="gerak">
+          <div class="ts-icon">🏃</div>
+          <div class="ts-label">Gerak Lurus</div>
+        </div>
+        <div class="ts-btn" onclick="toggleTopic('gaya',this)" data-topic="gaya">
+          <div class="ts-icon">⚡</div>
+          <div class="ts-label">Gaya Newton</div>
+        </div>
+        <div class="ts-btn" onclick="toggleTopic('energi',this)" data-topic="energi">
+          <div class="ts-icon">🔋</div>
+          <div class="ts-label">Energi</div>
+        </div>
+        <div class="ts-btn" onclick="toggleTopic('gelombang',this)" data-topic="gelombang">
+          <div class="ts-icon">〰️</div>
+          <div class="ts-label">Gelombang</div>
+        </div>
+        <div class="ts-btn" onclick="toggleTopic('listrik',this)" data-topic="listrik">
+          <div class="ts-icon">💡</div>
+          <div class="ts-label">Listrik</div>
+        </div>
+      </div>
+      <button class="start-btn" id="start-game-btn" onclick="startGame()">Mulai Game! 🎮</button>
+    </div>
+  </div>
+
+  <!-- QUIZ ARENA -->
+  <div class="quiz-arena" id="quiz-arena">
+    <div class="hud">
+      <div class="hud-item"><div class="hud-label">Soal</div><div class="hud-val" id="hud-q">1/10</div></div>
+      <div class="hud-item"><div class="hud-label">Skor</div><div class="hud-val score" id="hud-score">0</div></div>
+      <div class="hud-item"><div class="hud-label">Streak 🔥</div><div class="hud-val streak" id="hud-streak">0</div></div>
+      <div class="hud-item" id="timer-hud" style="display:none"><div class="hud-label">Waktu</div><div class="hud-val timer" id="hud-timer">15</div></div>
+      <div class="hud-item" id="lives-hud" style="display:none"><div class="hud-label">Nyawa</div><div class="hud-val" id="hud-lives">❤️❤️❤️</div></div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <div class="q-card" id="q-card">
+      <div class="q-badge easy" id="q-diff">MUDAH</div>
+      <div class="q-text" id="q-text">—</div>
+      <div class="q-formula" id="q-formula" style="display:none"></div>
+    </div>
+
+    <div class="options-grid" id="options-grid"></div>
+    <div class="explanation" id="explanation">
+      <div class="exp-label">💡 Penjelasan</div>
+      <div class="exp-text" id="exp-text"></div>
+      <div class="exp-formula" id="exp-formula" style="display:none"></div>
+    </div>
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()">Soal Berikutnya →</button>
+
+    <div class="result-card" id="result-card">
+      <div class="result-emoji" id="result-emoji">🏆</div>
+      <div class="result-title" id="result-title">Luar Biasa!</div>
+      <div class="result-sub" id="result-sub">Kamu menguasai materi dengan sangat baik</div>
+      <div class="result-stats">
+        <div class="rs-item"><div class="rs-val" id="rs-score">0</div><div class="rs-label">Total Skor</div></div>
+        <div class="rs-item"><div class="rs-val" id="rs-correct">0</div><div class="rs-label">Benar</div></div>
+        <div class="rs-item"><div class="rs-val" id="rs-streak">0</div><div class="rs-label">Max Streak</div></div>
+      </div>
+      <div class="result-btns">
+        <button class="r-btn primary" onclick="startGame()">Main Lagi 🔄</button>
+        <button class="r-btn secondary" onclick="backToSetup()">Pilih Topik</button>
+        <button class="r-btn secondary" onclick="showPage('materi')">Belajar Dulu 📚</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================== NAVIGATION =====================
+const navBtns=document.querySelectorAll('nav button');
+function showPage(p){
+  document.querySelectorAll('.section,[id$="-section"]').forEach(s=>s.classList.remove('active'));
+  document.getElementById(p+'-section').classList.add('active');
+  navBtns.forEach((b,i)=>{
+    const pages=['home','materi','game'];
+    b.classList.toggle('active',pages[i]===p);
+  });
+  if(p==='materi')closeMateri();
+}
+
+// ===================== MATERI DATA =====================
+const materiData={
+  gerak:{
+    title:'🏃 Gerak Lurus',
+    rumus:`
+      <p style="font-size:14px;line-height:1.8;margin-bottom:16px">Gerak lurus dibagi 2: <strong style="color:var(--accent)">GLB</strong> (kecepatan tetap) dan <strong style="color:var(--green)">GLBB</strong> (percepatan tetap).</p>
+      <div class="formula-box">
+        <div class="formula-main">GLB: s = v · t</div>
+        <div class="formula-vars"><span>s</span> = jarak (m) &nbsp;|&nbsp; <span>v</span> = kecepatan (m/s) &nbsp;|&nbsp; <span>t</span> = waktu (s)</div>
+      </div>
+      <div class="formula-box">
+        <div class="formula-main">GLBB: v_t = v_0 + a·t</div>
+        <div class="formula-vars"><span>v_t</span> = kecepatan akhir &nbsp;|&nbsp; <span>v_0</span> = kecepatan awal &nbsp;|&nbsp; <span>a</span> = percepatan (m/s²)</div>
+      </div>
+      <div class="formula-box">
+        <div class="formula-main">s = v_0·t + ½·a·t²</div>
+        <div class="formula-vars">jarak saat percepatan konstan</div>
+      </div>
+      <div class="formula-box">
+        <div class="formula-main">v_t² = v_0² + 2·a·s</div>
+        <div class="formula-vars">hubungan kecepatan-jarak (tanpa t)</div>
+      </div>
+      <div class="formula-box">
+        <div class="formula-main">Gerak Jatuh Bebas: y = ½·g·t²</div>
+        <div class="formula-vars"><span>g</span> = 10 m/s² (percepatan gravitasi) &nbsp;|&nbsp; v_0 = 0</div>
+      </div>
+    `,
+    pembahasan:`
+      <h3 style="font-size:16px;margin-bottom:16px">Konsep Dasar</h3>
+      <ul class="step-list">
+        <li><span class="step-num">1</span><span><strong>Jarak vs Perpindahan:</strong> Jarak = total lintasan yang ditempuh. Perpindahan = selisih posisi akhir dan awal (ada arah).</span></li>
+        <li><span class="step-num">2</span><span><strong>Kecepatan vs Laju:</strong> Laju = jarak/waktu. Kecepatan = perpindahan/waktu (vektor).</span></li>
+        <li><span class="step-num">3</span><span><strong>Percepatan:</strong> Perubahan kecepatan per satuan waktu. Bisa positif (makin cepat) atau negatif/deselerasi.</span></li>
+        <li><span class="step-num">4</span><span><strong>GLB:</strong> Kecepatan konstan, percepatan = 0. Grafik v-t adalah garis lurus horizontal.</span></li>
+        <li><span class="step-num">5</span><span><strong>GLBB:</strong> Percepatan konstan. Grafik v-t adalah garis miring. Luas di bawah = jarak.</span></li>
+      </ul>
+      <div class="example-box">
+        <h4>📌 Contoh Soal GLBB</h4>
+        <p>Mobil dari diam dipercepat 4 m/s². Berapa jarak tempuh setelah 5 detik?</p>
+        <p style="margin-top:10px;color:var(--text)"><strong>Diketahui:</strong> v₀ = 0, a = 4 m/s², t = 5 s<br>
+        <strong>Ditanya:</strong> s = ?</p>
+        <div class="answer">s = 0·5 + ½·4·5² = 0 + 50 = 50 m</div>
+      </div>
+      <div class="example-box">
+        <h4>📌 Gerak Vertikal ke Bawah</h4>
+        <p>Bola jatuh dari ketinggian 80 m (g=10). Berapa waktu jatuh dan kecepatan saat menyentuh tanah?</p>
+        <div class="answer">t = √(2h/g) = √(160/10) = 4 s<br>v_t = g·t = 10·4 = 40 m/s</div>
+      </div>
+    `,
+    capaket:`
+      <div class="info-block fast"><div class="info-label">⚡ Cara Cepat #1</div><p><strong>Tanpa t (hubungan v dan s):</strong> Gunakan v² = v₀² + 2as. Hapus variabel t dari perhitungan langsung!</p></div>
+      <div class="info-block fast"><div class="info-label">⚡ Cara Cepat #2 — Jarak ke-n</div><p>Jarak pada detik ke-n (GLBB dari diam): s_n = ½·a·(2n-1)<br>Misal: jarak pada detik ke-3 = ½·a·5</p></div>
+      <div class="info-block fast"><div class="info-label">⚡ Cara Cepat #3 — Dua Mobil Bertemu</div><p>Jika dua benda berangkat bersamaan dari tempat berbeda, atur persamaan posisi sama: x₁ = x₂, lalu cari t.</p></div>
+      <div class="info-block tip"><div class="info-label">💡 Tips UTBK</div><p>Soal gerak sering minta "kapan bertemu" atau "jarak saat berpapasan". Kunci: buat persamaan posisi masing-masing, samakan.</p></div>
+      <div class="info-block warning"><div class="info-label">⚠️ Jebakan Umum</div><p>v rata-rata ≠ (v₁+v₂)/2 kecuali untuk GLBB. Untuk kecepatan berbeda dalam waktu berbeda, gunakan total jarak ÷ total waktu.</p></div>
+    `,
+    kalkulator:`
+      <div class="calc-section">
+        <h4>🧮 Kalkulator GLBB</h4>
+        <div class="calc-row"><label>Kecepatan Awal (v₀)</label><input type="number" id="c-v0" value="0" placeholder="m/s"><span class="unit">m/s</span></div>
+        <div class="calc-row"><label>Percepatan (a)</label><input type="number" id="c-a" value="4" placeholder="m/s²"><span class="unit">m/s²</span></div>
+        <div class="calc-row"><label>Waktu (t)</label><input type="number" id="c-t" value="5" placeholder="s"><span class="unit">s</span></div>
+        <button class="calc-btn" onclick="calcGLBB()">Hitung</button>
+        <div class="calc-result" id="calc-gerak"></div>
+      </div>
+    `
+  },
+  gaya:{
+    title:'⚡ Gaya & Hukum Newton',
+    rumus:`
+      <div class="formula-box">
+        <div class="formula-main">Newton I: ΣF = 0 → benda diam / bergerak lurus beraturan</div>
+        <div class="formula-vars">Benda cenderung mempertahankan keadaannya (inersia)</div>
+      </div>
+      <div class="formula-box">
+        <div class="formula-main">Newton II: ΣF = m · a</div>
+        <div class="formula-vars"><span>ΣF</span> = total gaya (N) &nbsp;|&nbsp; <span>m</span> = massa (kg) &nbsp;|&nbsp; <span>a</span> = percepatan (m/s²)</div>
+      </div>
+      <div class="formula-box">
+        <div class="formula-main">Newton III: F_aksi = −F_reaksi</div>
+        <div class="formula-vars">Setiap gaya aksi punya reaksi sama besar, berlawanan arah</div>
+      </div>
+      <div class="formula-box">
+        <div class="formula-main">Gaya Gesek: f = μ · N</div>
+        <div class="formula-vars"><span>μ</span> = koefisien gesek &nbsp;|&nbsp; <span>N</span> = gaya normal &nbsp;|&nbsp; μs > μk</div>
+      </div>
+      <div class="formula-box">
+        <div class="formula-main">Gaya Berat: w = m · g</div>
+        <div class="formula-vars">g = 10 m/s² (atau 9.8 m/s²)</div>
+      </div>
+    `,
+    pembahasan:`
+      <ul class="step-list">
+        <li><span class="step-num">1</span><span><strong>Hukum I (Inersia):</strong> Benda diam tetap diam, benda gerak lurus tetap lurus, jika tidak ada gaya luar yang bekerja (atau gaya neto = 0).</span></li>
+        <li><span class="step-num">2</span><span><strong>Hukum II:</strong> Percepatan sebanding dengan gaya, berbanding terbalik dengan massa. Makin besar gaya → makin cepat. Makin berat → makin susah bergerak.</span></li>
+        <li><span class="step-num">3</span><span><strong>Hukum III:</strong> Aksi-reaksi SELALU ada berpasangan, tapi pada benda BERBEDA. Tidak saling meniadakan!</span></li>
+        <li><span class="step-num">4</span><span><strong>Gaya Gesek Statis (fs):</strong> Mencegah benda bergerak. fs ≤ μs·N. Nilai fs bisa 0 sampai maksimum.</span></li>
+        <li><span class="step-num">5</span><span><strong>Gaya Gesek Kinetik (fk):</strong> Saat benda sudah bergerak. fk = μk·N (nilainya tetap).</span></li>
+      </ul>
+      <div class="example-box">
+        <h4>📌 Contoh: Sistem Katrol</h4>
+        <p>Dua benda m₁=3kg dan m₂=5kg dihubungkan katrol licin. Percepatan sistem?</p>
+        <div class="answer">a = (m₂-m₁)·g / (m₁+m₂) = (5-3)·10 / 8 = 2.5 m/s²</div>
+      </div>
+    `,
+    capaket:`
+      <div class="info-block fast"><div class="info-label">⚡ Cara Cepat — Katrol</div><p>Percepatan sistem katrol: a = (m₂-m₁)g/(m₁+m₂). Tegangan tali: T = 2m₁m₂g/(m₁+m₂).</p></div>
+      <div class="info-block fast"><div class="info-label">⚡ Cara Cepat — Bidang Miring</div><p>Gaya sejajar bidang = mg·sinθ. Gaya normal = mg·cosθ. Percepatan = g·sinθ (tanpa gesekan).</p></div>
+      <div class="info-block tip"><div class="info-label">💡 Tips</div><p>Gambar FBD (Free Body Diagram) dulu! Tentukan arah positif, lalu tulis ΣF = ma untuk tiap benda.</p></div>
+    `,
+    kalkulator:`
+      <div class="calc-section">
+        <h4>🧮 Kalkulator Newton II</h4>
+        <div class="calc-row"><label>Total Gaya (ΣF)</label><input type="number" id="c-F" value="20" placeholder="N"><span class="unit">N</span></div>
+        <div class="calc-row"><label>Massa (m)</label><input type="number" id="c-m" value="4" placeholder="kg"><span class="unit">kg</span></div>
+        <button class="calc-btn" onclick="calcNewton()">Hitung Percepatan</button>
+        <div class="calc-result" id="calc-gaya"></div>
+      </div>
+    `
+  },
+  energi:{
+    title:'🔋 Usaha & Energi',
+    rumus:`
+      <div class="formula-box"><div class="formula-main">Usaha: W = F · s · cos θ</div><div class="formula-vars"><span>F</span> = gaya (N) | <span>s</span> = perpindahan (m) | <span>θ</span> = sudut antara F dan s</div></div>
+      <div class="formula-box"><div class="formula-main">Energi Kinetik: EK = ½·m·v²</div><div class="formula-vars"><span>m</span> = massa (kg) | <span>v</span> = kecepatan (m/s)</div></div>
+      <div class="formula-box"><div class="formula-main">Energi Potensial: EP = m·g·h</div><div class="formula-vars"><span>h</span> = ketinggian (m)</div></div>
+      <div class="formula-box"><div class="formula-main">Hukum Kekekalan Energi: EK₁ + EP₁ = EK₂ + EP₂</div><div class="formula-vars">Total energi mekanik konstan (tanpa gesekan)</div></div>
+      <div class="formula-box"><div class="formula-main">Teorema Usaha-Energi: W = ΔEK = EK₂ - EK₁</div><div class="formula-vars">Usaha neto = perubahan energi kinetik</div></div>
+      <div class="formula-box"><div class="formula-main">Daya: P = W/t = F·v</div><div class="formula-vars"><span>P</span> = daya (Watt)</div></div>
+    `,
+    pembahasan:`
+      <ul class="step-list">
+        <li><span class="step-num">1</span><span><strong>Usaha positif:</strong> Gaya searah perpindahan. Usaha negatif: berlawanan. Usaha nol: tegak lurus (contoh: gaya normal).</span></li>
+        <li><span class="step-num">2</span><span><strong>EK:</strong> Energi karena gerak. Makin cepat, makin besar. Selalu ≥ 0.</span></li>
+        <li><span class="step-num">3</span><span><strong>EP Gravitasi:</strong> Energi karena posisi. Makin tinggi, makin besar. Referensi h bisa ditentukan bebas.</span></li>
+        <li><span class="step-num">4</span><span><strong>Kekekalan Energi:</strong> Jika tidak ada gesekan, EP + EK selalu konstan sepanjang lintasan.</span></li>
+      </ul>
+      <div class="example-box">
+        <h4>📌 Bola Dilempar ke Atas</h4>
+        <p>Bola 2kg dilempar ke atas v=20 m/s. Setinggi apa bola bisa naik?</p>
+        <div class="answer">EK = EP → ½mv² = mgh → h = v²/2g = 400/20 = 20 m</div>
+      </div>
+    `,
+    capaket:`
+      <div class="info-block fast"><div class="info-label">⚡ Cara Cepat — Tinggi Maksimum</div><p>h_max = v₀²/2g. Tidak perlu massa! Berlaku untuk gerak vertikal ke atas.</p></div>
+      <div class="info-block fast"><div class="info-label">⚡ Kecepatan di Titik Tertentu</div><p>v = √(v₀² - 2gh). Dari kekekalan energi langsung tanpa hitung waktu.</p></div>
+      <div class="info-block tip"><div class="info-label">💡 Tips UTBK</div><p>Soal melibatkan gesekan? Gunakan: W_gesekan = ΔEM = (EK₂+EP₂) - (EK₁+EP₁). W_gesek selalu negatif.</p></div>
+    `,
+    kalkulator:`
+      <div class="calc-section">
+        <h4>🧮 Kalkulator Energi Kinetik</h4>
+        <div class="calc-row"><label>Massa (m)</label><input type="number" id="c-ek-m" value="2" placeholder="kg"><span class="unit">kg</span></div>
+        <div class="calc-row"><label>Kecepatan (v)</label><input type="number" id="c-ek-v" value="10" placeholder="m/s"><span class="unit">m/s</span></div>
+        <button class="calc-btn" onclick="calcEK()">Hitung</button>
+        <div class="calc-result" id="calc-energi"></div>
+      </div>
+    `
+  },
+  gelombang:{
+    title:'〰️ Gelombang & Bunyi',
+    rumus:`
+      <div class="formula-box"><div class="formula-main">Persamaan Dasar: v = f · λ</div><div class="formula-vars"><span>v</span> = cepat rambat (m/s) | <span>f</span> = frekuensi (Hz) | <span>λ</span> = panjang gelombang (m)</div></div>
+      <div class="formula-box"><div class="formula-main">Periode: T = 1/f</div><div class="formula-vars"><span>T</span> = periode (s) | <span>f</span> = frekuensi (Hz)</div></div>
+      <div class="formula-box"><div class="formula-main">Gelombang Tali: v = √(F/μ)</div><div class="formula-vars"><span>F</span> = tegangan (N) | <span>μ</span> = massa per satuan panjang (kg/m)</div></div>
+      <div class="formula-box"><div class="formula-main">Efek Doppler: f' = f·(v±vp)/(v±vs)</div><div class="formula-vars">+ jika mendekat, − jika menjauh. vp=kecepatan pendengar, vs=sumber</div></div>
+      <div class="formula-box"><div class="formula-main">Intensitas: I = P/A (W/m²)</div><div class="formula-vars">Taraf Intensitas: TI = 10 log(I/I₀) dB, I₀ = 10⁻¹² W/m²</div></div>
+    `,
+    pembahasan:`
+      <ul class="step-list">
+        <li><span class="step-num">1</span><span><strong>Gelombang Transversal:</strong> Arah getar ⊥ arah rambat. Contoh: gelombang tali, cahaya.</span></li>
+        <li><span class="step-num">2</span><span><strong>Gelombang Longitudinal:</strong> Arah getar sejajar arah rambat. Contoh: bunyi, gelombang pegas.</span></li>
+        <li><span class="step-num">3</span><span><strong>Efek Doppler:</strong> Frekuensi terdengar berubah jika sumber atau pendengar bergerak. Mendekat → f naik. Menjauh → f turun.</span></li>
+        <li><span class="step-num">4</span><span><strong>Resonansi Pipa:</strong> Pipa terbuka: L = n·λ/2. Pipa tertutup: L = (2n-1)·λ/4.</span></li>
+      </ul>
+      <div class="example-box">
+        <h4>📌 Efek Doppler</h4>
+        <p>Ambulans (f=600 Hz, v_s=20 m/s) mendekati pendengar diam. v suara = 340 m/s.</p>
+        <div class="answer">f' = 600·(340+0)/(340-20) = 600·340/320 = 637.5 Hz</div>
+      </div>
+    `,
+    capaket:`
+      <div class="info-block fast"><div class="info-label">⚡ Cara Cepat Doppler</div><p>Mendekat: f naik. Atas = (v+vp), bawah = (v-vs). Ingat: pendengar di atas, sumber di bawah.</p></div>
+      <div class="info-block fast"><div class="info-label">⚡ Taraf Intensitas — n Sumber</div><p>TI_total = TI₁ + 10·log(n). Misal 100 sumber = naik 20 dB.</p></div>
+      <div class="info-block tip"><div class="info-label">💡 Ingat!</div><p>Cepat rambat bunyi bergantung medium (padat > cair > gas). Frekuensi tidak berubah saat medium berganti, yang berubah adalah λ dan v.</p></div>
+    `,
+    kalkulator:`
+      <div class="calc-section">
+        <h4>🧮 Kalkulator Gelombang</h4>
+        <div class="calc-row"><label>Frekuensi (f)</label><input type="number" id="c-f" value="440" placeholder="Hz"><span class="unit">Hz</span></div>
+        <div class="calc-row"><label>Cepat Rambat (v)</label><input type="number" id="c-v" value="340" placeholder="m/s"><span class="unit">m/s</span></div>
+        <button class="calc-btn" onclick="calcGelombang()">Hitung λ</button>
+        <div class="calc-result" id="calc-gelombang"></div>
+      </div>
+    `
+  },
+  listrik:{
+    title:'💡 Listrik Statis & Dinamis',
+    rumus:`
+      <div class="formula-box"><div class="formula-main">Coulomb: F = k·q₁q₂/r²</div><div class="formula-vars"><span>k</span> = 9×10⁹ N·m²/C² | <span>q</span> = muatan (C) | <span>r</span> = jarak (m)</div></div>
+      <div class="formula-box"><div class="formula-main">Medan Listrik: E = F/q = k·Q/r²</div><div class="formula-vars"><span>E</span> = medan listrik (N/C)</div></div>
+      <div class="formula-box"><div class="formula-main">Hukum Ohm: V = I · R</div><div class="formula-vars"><span>V</span> = tegangan (V) | <span>I</span> = arus (A) | <span>R</span> = hambatan (Ω)</div></div>
+      <div class="formula-box"><div class="formula-main">Daya: P = V·I = I²R = V²/R</div><div class="formula-vars"><span>P</span> = daya (Watt)</div></div>
+      <div class="formula-box"><div class="formula-main">Seri: R_total = R₁+R₂+...  |  Paralel: 1/R = 1/R₁+1/R₂+...</div><div class="formula-vars">Arus seri sama, tegangan bagi. Tegangan paralel sama, arus bagi.</div></div>
+    `,
+    pembahasan:`
+      <ul class="step-list">
+        <li><span class="step-num">1</span><span><strong>Muatan:</strong> Proton (+), elektron (−). Sejenis tolak-menolak, berbeda tarik-menarik.</span></li>
+        <li><span class="step-num">2</span><span><strong>Kirchhoff I (KCL):</strong> ΣI masuk = ΣI keluar di titik percabangan.</span></li>
+        <li><span class="step-num">3</span><span><strong>Kirchhoff II (KVL):</strong> Σ tegangan dalam loop tertutup = 0.</span></li>
+        <li><span class="step-num">4</span><span><strong>Hambatan Seri:</strong> R_total besar, arus kecil. Hambatan Paralel: R_total kecil dari yang terkecil.</span></li>
+      </ul>
+      <div class="example-box">
+        <h4>📌 Rangkaian Campuran</h4>
+        <p>R₁=2Ω, R₂=3Ω, R₃=6Ω (R₂||R₃ seri dengan R₁), V=10V. Cari I total.</p>
+        <div class="answer">R₂₃ = (3×6)/(3+6) = 2Ω → R_total = 2+2 = 4Ω → I = 10/4 = 2.5 A</div>
+      </div>
+    `,
+    capaket:`
+      <div class="info-block fast"><div class="info-label">⚡ Cara Cepat — 2 Paralel</div><p>R_paralel = (R₁×R₂)/(R₁+R₂). Ini lebih cepat dari rumus 1/R.</p></div>
+      <div class="info-block fast"><div class="info-label">⚡ Pembagian Arus Paralel</div><p>I₁/I₂ = R₂/R₁. Hambatan lebih kecil dapat arus lebih besar!</p></div>
+      <div class="info-block tip"><div class="info-label">💡 Tips</div><p>Gunakan KVL: mulai dari titik mana saja, keliling loop, tulis +V saat naik dan -V saat turun. Jumlahkan = 0.</p></div>
+    `,
+    kalkulator:`
+      <div class="calc-section">
+        <h4>🧮 Hukum Ohm</h4>
+        <div class="calc-row"><label>Tegangan (V)</label><input type="number" id="c-volt" value="12" placeholder="V"><span class="unit">V</span></div>
+        <div class="calc-row"><label>Hambatan (R)</label><input type="number" id="c-ohm" value="4" placeholder="Ω"><span class="unit">Ω</span></div>
+        <button class="calc-btn" onclick="calcOhm()">Hitung Arus (I)</button>
+        <div class="calc-result" id="calc-listrik"></div>
+      </div>
+    `
+  },
+  optik:{
+    title:'🔭 Optika',
+    rumus:`
+      <div class="formula-box"><div class="formula-main">Snell: n₁·sinθ₁ = n₂·sinθ₂</div><div class="formula-vars"><span>n</span> = indeks bias | <span>θ</span> = sudut (dari normal)</div></div>
+      <div class="formula-box"><div class="formula-main">Cermin/Lensa: 1/f = 1/s + 1/s'</div><div class="formula-vars"><span>f</span> = fokus | <span>s</span> = jarak benda | <span>s'</span> = jarak bayangan</div></div>
+      <div class="formula-box"><div class="formula-main">Perbesaran: M = −s'/s = h'/h</div><div class="formula-vars">M>0 tegak, M<0 terbalik. |M|>1 diperbesar</div></div>
+      <div class="formula-box"><div class="formula-main">Kuat Lensa: P = 1/f (dioptri)</div><div class="formula-vars">f dalam meter. Lensa cembung: P>0. Cekung: P<0</div></div>
+    `,
+    pembahasan:`
+      <ul class="step-list">
+        <li><span class="step-num">1</span><span><strong>Cermin Cekung:</strong> f positif, fokus di depan cermin. Bisa membesar atau memperkecil tergantung posisi benda.</span></li>
+        <li><span class="step-num">2</span><span><strong>Cermin Cembung:</strong> f negatif, fokus di belakang cermin. Selalu membentuk bayangan maya, tegak, diperkecil.</span></li>
+        <li><span class="step-num">3</span><span><strong>Lensa Cembung (konvergen):</strong> Memfokuskan cahaya, P positif. Digunakan lup, kamera, teleskop.</span></li>
+        <li><span class="step-num">4</span><span><strong>Lensa Cekung (divergen):</strong> Menyebarkan cahaya, P negatif. Digunakan untuk rabun jauh (miopi).</span></li>
+      </ul>
+    `,
+    capaket:`
+      <div class="info-block fast"><div class="info-label">⚡ Cara Cepat — Bayangan</div><p>s' = s·f/(s-f). Langsung dari rumus cermin/lensa tanpa perlu 1/s + 1/s'.</p></div>
+      <div class="info-block fast"><div class="info-label">⚡ Kaca Mata</div><p>Miopi (rabun jauh): P = -100/PR (PR dalam cm). Hipermetropi: P = 100/PP - 100/25.</p></div>
+      <div class="info-block tip"><div class="info-label">💡 Ingat!</div><p>Tanda negatif s' → bayangan maya (di belakang cermin / di depan lensa). Positif → bayangan nyata.</p></div>
+    `,
+    kalkulator:`
+      <div class="calc-section">
+        <h4>🧮 Kalkulator Cermin/Lensa</h4>
+        <div class="calc-row"><label>Jarak Fokus (f)</label><input type="number" id="c-f2" value="10" placeholder="cm"><span class="unit">cm</span></div>
+        <div class="calc-row"><label>Jarak Benda (s)</label><input type="number" id="c-s" value="30" placeholder="cm"><span class="unit">cm</span></div>
+        <button class="calc-btn" onclick="calcOptik()">Hitung</button>
+        <div class="calc-result" id="calc-optik"></div>
+      </div>
+    `
+  },
+  termodinamika:{
+    title:'🌡️ Termodinamika',
+    rumus:`
+      <div class="formula-box"><div class="formula-main">Konversi Suhu: °C = K - 273 = (°F-32)×5/9</div><div class="formula-vars">Kelvin adalah satuan SI suhu</div></div>
+      <div class="formula-box"><div class="formula-main">Kalor: Q = m·c·ΔT</div><div class="formula-vars"><span>m</span> = massa (kg) | <span>c</span> = kalor jenis (J/kg°C) | <span>ΔT</span> = perubahan suhu</div></div>
+      <div class="formula-box"><div class="formula-main">Kalor Laten: Q = m·L</div><div class="formula-vars"><span>L</span> = kalor laten lebur/uap (J/kg)</div></div>
+      <div class="formula-box"><div class="formula-main">Gas Ideal: PV = nRT</div><div class="formula-vars"><span>P</span>=tekanan | <span>V</span>=volume | <span>n</span>=mol | <span>R</span>=8.314 J/mol·K | <span>T</span>=suhu (K)</div></div>
+      <div class="formula-box"><div class="formula-main">Hukum I Termodinamika: ΔU = Q - W</div><div class="formula-vars"><span>ΔU</span>=perubahan energi dalam | <span>Q</span>=kalor | <span>W</span>=usaha sistem</div></div>
+    `,
+    pembahasan:`
+      <ul class="step-list">
+        <li><span class="step-num">1</span><span><strong>Isotermal:</strong> T konstan → ΔU=0, Q=W. Grafik PV: hiperbola.</span></li>
+        <li><span class="step-num">2</span><span><strong>Isobarik:</strong> P konstan → W = P·ΔV. Grafik PV: garis horizontal.</span></li>
+        <li><span class="step-num">3</span><span><strong>Isokhorik:</strong> V konstan → W=0, ΔU=Q. Grafik PV: garis vertikal.</span></li>
+        <li><span class="step-num">4</span><span><strong>Adiabatik:</strong> Q=0 → ΔU=−W. Tidak ada pertukaran kalor.</span></li>
+      </ul>
+    `,
+    capaket:`
+      <div class="info-block fast"><div class="info-label">⚡ Hafal Proses Gas</div><p>I-SO-bar (P tetap), I-SO-khor (V tetap), I-SO-termal (T tetap). Adi-abatik = tidak ada Q.</p></div>
+      <div class="info-block fast"><div class="info-label">⚡ Asas Black</div><p>Q lepas = Q terima. m₁c₁(T₁-T_akhir) = m₂c₂(T_akhir-T₂). Langsung cari T_akhir.</p></div>
+      <div class="info-block tip"><div class="info-label">💡 Tips</div><p>Selalu konversikan suhu ke Kelvin saat menggunakan PV=nRT. °C + 273 = K.</p></div>
+    `,
+    kalkulator:`
+      <div class="calc-section">
+        <h4>🧮 Kalkulator Kalor (Q = mcΔT)</h4>
+        <div class="calc-row"><label>Massa (m)</label><input type="number" id="c-tm" value="2" placeholder="kg"><span class="unit">kg</span></div>
+        <div class="calc-row"><label>Kalor Jenis (c)</label><input type="number" id="c-tc" value="4200" placeholder="J/kg°C"><span class="unit">J/kg°C</span></div>
+        <div class="calc-row"><label>ΔT</label><input type="number" id="c-tdt" value="10" placeholder="°C"><span class="unit">°C</span></div>
+        <button class="calc-btn" onclick="calcKalor()">Hitung Q</button>
+        <div class="calc-result" id="calc-termo"></div>
+      </div>
+    `
+  },
+  gravitasi:{
+    title:'🌍 Gravitasi',
+    rumus:`
+      <div class="formula-box"><div class="formula-main">Hukum Gravitasi: F = G·m₁m₂/r²</div><div class="formula-vars"><span>G</span> = 6.674×10⁻¹¹ N·m²/kg² | <span>r</span> = jarak antara pusat massa</div></div>
+      <div class="formula-box"><div class="formula-main">Percepatan Gravitasi: g = G·M/r²</div><div class="formula-vars"><span>M</span> = massa planet | Permukaan Bumi: g≈10 m/s²</div></div>
+      <div class="formula-box"><div class="formula-main">Hukum Kepler III: T²/R³ = konstan</div><div class="formula-vars"><span>T</span> = periode orbit | <span>R</span> = jari-jari orbit</div></div>
+      <div class="formula-box"><div class="formula-main">Kecepatan Orbit: v = √(GM/r)</div><div class="formula-vars">Kecepatan benda mengorbit</div></div>
+      <div class="formula-box"><div class="formula-main">Kecepatan Lepas: v_lepas = √(2GM/r)</div><div class="formula-vars">v_lepas = √2 × v_orbit</div></div>
+    `,
+    pembahasan:`
+      <ul class="step-list">
+        <li><span class="step-num">1</span><span><strong>Jarak berpengaruh:</strong> F berbanding terbalik kuadrat jarak. Jarak 2x → gaya 4x lebih kecil!</span></li>
+        <li><span class="step-num">2</span><span><strong>Hukum Kepler I:</strong> Orbit planet berbentuk elips, matahari di salah satu fokus.</span></li>
+        <li><span class="step-num">3</span><span><strong>Hukum Kepler II:</strong> Luas area sapuan sama dalam waktu sama (planet lebih cepat saat dekat matahari).</span></li>
+        <li><span class="step-num">4</span><span><strong>Hukum Kepler III:</strong> T₁²/R₁³ = T₂²/R₂³. Bandingkan dua planet.</span></li>
+      </ul>
+    `,
+    capaket:`
+      <div class="info-block fast"><div class="info-label">⚡ Cara Cepat — Perbandingan g</div><p>g₁/g₂ = (M₁/M₂)·(r₂/r₁)². Cocok untuk soal "g di planet X jika massa/jari-jari diketahui".</p></div>
+      <div class="info-block fast"><div class="info-label">⚡ Kepler III — Perbandingan</div><p>(T₁/T₂)² = (R₁/R₂)³. Jangan perlu tahu G atau M.</p></div>
+      <div class="info-block tip"><div class="info-label">💡 Tips</div><p>v_lepas = √2 × v_orbit. Jika tahu kecepatan orbit, kecepatan lepas tinggal dikali √2 ≈ 1.414.</p></div>
+    `,
+    kalkulator:`
+      <div class="calc-section">
+        <h4>🧮 Kalkulator Gaya Gravitasi</h4>
+        <div class="calc-row"><label>Massa 1 (m₁)</label><input type="number" id="c-gm1" value="6e24" placeholder="kg"><span class="unit">kg</span></div>
+        <div class="calc-row"><label>Massa 2 (m₂)</label><input type="number" id="c-gm2" value="70" placeholder="kg"><span class="unit">kg</span></div>
+        <div class="calc-row"><label>Jarak (r)</label><input type="number" id="c-gr" value="6.4e6" placeholder="m"><span class="unit">m</span></div>
+        <button class="calc-btn" onclick="calcGravitasi()">Hitung F</button>
+        <div class="calc-result" id="calc-gravitasi"></div>
+      </div>
+    `
+  }
+};
+
+// ===================== MATERI LOGIC =====================
+function openMateri(key){
+  const d=materiData[key];
+  document.getElementById('materi-title').textContent=d.title;
+  document.getElementById('tab-rumus').innerHTML=d.rumus;
+  document.getElementById('tab-pembahasan').innerHTML=d.pembahasan;
+  document.getElementById('tab-capaket').innerHTML=d.capaket;
+  document.getElementById('tab-kalkulator').innerHTML=d.kalkulator;
+  document.getElementById('topic-grid').style.display='none';
+  document.getElementById('materi-panel').classList.add('open');
+  switchTab('rumus',document.querySelector('.tab'));
+  document.getElementById('materi-panel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function closeMateri(){
+  document.getElementById('materi-panel').classList.remove('open');
+  document.getElementById('topic-grid').style.display='grid';
+}
+function switchTab(tab,btn){
+  document.querySelectorAll('.content-block').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  if(btn)btn.classList.add('active');
+}
+
+// ===================== CALCULATORS =====================
+function show(id,txt){const el=document.getElementById(id);el.style.display='block';el.textContent=txt}
+function calcGLBB(){
+  const v0=+document.getElementById('c-v0').value,a=+document.getElementById('c-a').value,t=+document.getElementById('c-t').value;
+  const vt=v0+a*t,s=v0*t+0.5*a*t*t;
+  show('calc-gerak',`v_t = ${vt.toFixed(2)} m/s\ns = ${s.toFixed(2)} m`);
+}
+function calcNewton(){
+  const F=+document.getElementById('c-F').value,m=+document.getElementById('c-m').value;
+  show('calc-gaya',`a = F/m = ${(F/m).toFixed(2)} m/s²`);
+}
+function calcEK(){
+  const m=+document.getElementById('c-ek-m').value,v=+document.getElementById('c-ek-v').value;
+  const ek=0.5*m*v*v,ep_10m=m*10*10;
+  show('calc-energi',`EK = ½×${m}×${v}² = ${ek.toFixed(2)} J\nEP pada h=10m = ${ep_10m} J`);
+}
+function calcGelombang(){
+  const f=+document.getElementById('c-f').value,v=+document.getElementById('c-v').value;
+  show('calc-gelombang',`λ = v/f = ${(v/f).toFixed(4)} m = ${(v/f*100).toFixed(2)} cm`);
+}
+function calcOhm(){
+  const V=+document.getElementById('c-volt').value,R=+document.getElementById('c-ohm').value;
+  show('calc-listrik',`I = V/R = ${(V/R).toFixed(3)} A\nP = V²/R = ${(V*V/R).toFixed(2)} W`);
+}
+function calcOptik(){
+  const f=+document.getElementById('c-f2').value,s=+document.getElementById('c-s').value;
+  const si=s*f/(s-f),M=-(si/s);
+  show('calc-optik',`s' = ${si.toFixed(2)} cm\nM = ${M.toFixed(2)}x\nBayangan: ${si>0?'nyata, terbalik':'maya, tegak'}, ${Math.abs(M)>1?'diperbesar':'diperkecil'}`);
+}
+function calcKalor(){
+  const m=+document.getElementById('c-tm').value,c=+document.getElementById('c-tc').value,dt=+document.getElementById('c-tdt').value;
+  show('calc-termo',`Q = ${m}×${c}×${dt} = ${(m*c*dt).toFixed(0)} J = ${(m*c*dt/1000).toFixed(2)} kJ`);
+}
+function calcGravitasi(){
+  const G=6.674e-11,m1=+document.getElementById('c-gm1').value,m2=+document.getElementById('c-gm2').value,r=+document.getElementById('c-gr').value;
+  const F=G*m1*m2/(r*r);
+  show('calc-gravitasi',`F = ${F.toFixed(2)} N\n≈ ${(F).toExponential(3)} N`);
+}
+
+// ===================== GAME DATA =====================
+const allQuestions=[
+  // GERAK
+  {topic:'gerak',diff:'easy',q:'Benda bergerak lurus beraturan (GLB). Apa yang konstan pada GLB?',opts:['Percepatan','Kecepatan','Posisi','Jarak'],ans:1,exp:'Pada GLB, kecepatan bernilai konstan dan percepatan = 0.',formula:'v = konstan, a = 0'},
+  {topic:'gerak',diff:'easy',q:'Mobil dari diam dipercepat 5 m/s² selama 4 detik. Kecepatan akhirnya?',opts:['20 m/s','25 m/s','10 m/s','15 m/s'],ans:0,exp:'Gunakan v_t = v_0 + a·t = 0 + 5×4 = 20 m/s',formula:'v_t = v₀ + a·t = 0 + 5×4 = 20 m/s'},
+  {topic:'gerak',diff:'medium',q:'Benda GLBB dari diam, percepatan 4 m/s². Jarak tempuh setelah 5 detik?',opts:['50 m','40 m','60 m','100 m'],ans:0,exp:'s = ½·a·t² = ½×4×25 = 50 m (v₀=0)',formula:'s = ½·a·t² = 0.5×4×25 = 50 m'},
+  {topic:'gerak',diff:'medium',q:'Bola dilempar vertikal ke atas dengan v₀=20 m/s (g=10). Tinggi maksimum?',opts:['20 m','10 m','40 m','30 m'],ans:0,exp:'h_max = v₀²/2g = 400/20 = 20 m',formula:'h = v₀²/2g = 400/20 = 20 m'},
+  {topic:'gerak',diff:'hard',q:'Benda bergerak dengan v=4t²−2t. Percepatan saat t=3 s adalah?',opts:['22 m/s²','24 m/s²','20 m/s²','18 m/s²'],ans:0,exp:'a = dv/dt = 8t − 2. Saat t=3: a = 8×3−2 = 22 m/s²',formula:'a = dv/dt = 8t - 2 → t=3: 22 m/s²'},
+  {topic:'gerak',diff:'easy',q:'Sebuah benda jatuh bebas dari ketinggian 45 m (g=10). Waktu jatuh?',opts:['3 s','4 s','2 s','5 s'],ans:0,exp:'h = ½gt² → t = √(2h/g) = √(90/10) = 3 s',formula:'t = √(2h/g) = √9 = 3 s'},
+  // GAYA
+  {topic:'gaya',diff:'easy',q:'Hukum Newton manakah yang menyatakan setiap aksi ada reaksi?',opts:['Hukum I','Hukum II','Hukum III','Hukum IV'],ans:2,exp:'Hukum III Newton: Setiap gaya aksi memiliki gaya reaksi yang sama besar dan berlawanan arah.',formula:'F_aksi = -F_reaksi'},
+  {topic:'gaya',diff:'easy',q:'Benda massa 10 kg diberi gaya 50 N. Percepatannya?',opts:['5 m/s²','4 m/s²','6 m/s²','10 m/s²'],ans:0,exp:'F = ma → a = F/m = 50/10 = 5 m/s²',formula:'a = F/m = 50/10 = 5 m/s²'},
+  {topic:'gaya',diff:'medium',q:'Dua benda m₁=2kg dan m₂=8kg dihubungkan katrol (licin). Percepatan sistem?',opts:['6 m/s²','8 m/s²','4 m/s²','5 m/s²'],ans:0,exp:'a = (m₂-m₁)g/(m₁+m₂) = (8-2)×10/10 = 60/10 = 6 m/s²',formula:'a = (m₂-m₁)g/(m₁+m₂) = 60/10 = 6 m/s²'},
+  {topic:'gaya',diff:'medium',q:'Benda 5 kg di bidang miring 30° tanpa gesekan. Percepatannya? (g=10)',opts:['5 m/s²','8.66 m/s²','10 m/s²','3 m/s²'],ans:0,exp:'a = g·sin30° = 10×0.5 = 5 m/s²',formula:'a = g·sinθ = 10×sin30° = 5 m/s²'},
+  {topic:'gaya',diff:'hard',q:'Benda 4 kg di lantai kasar μk=0.25 didorong F=20N. Percepatan benda? (g=10)',opts:['2.5 m/s²','3 m/s²','5 m/s²','1.5 m/s²'],ans:0,exp:'f_k = μk×N = 0.25×40 = 10 N. a = (F-f)/m = (20-10)/4 = 2.5 m/s²',formula:'a = (F-μmg)/m = (20-10)/4 = 2.5 m/s²'},
+  // ENERGI
+  {topic:'energi',diff:'easy',q:'Rumus energi kinetik adalah...',opts:['½mv²','mv','mgh','Fv'],ans:0,exp:'EK = ½mv², di mana m adalah massa dan v adalah kecepatan benda.',formula:'EK = ½·m·v²'},
+  {topic:'energi',diff:'easy',q:'Benda 3 kg di ketinggian 20 m (g=10). Energi potensialnya?',opts:['600 J','300 J','60 J','200 J'],ans:0,exp:'EP = mgh = 3×10×20 = 600 J',formula:'EP = mgh = 3×10×20 = 600 J'},
+  {topic:'energi',diff:'medium',q:'Bola 2 kg dilempar ke atas v₀=20 m/s. Tinggi maksimum? (EK=EP)',opts:['20 m','10 m','40 m','30 m'],ans:0,exp:'½mv² = mgh → h = v²/2g = 400/20 = 20 m',formula:'h = v²/2g = 400/20 = 20 m'},
+  {topic:'energi',diff:'medium',q:'Mesin menghasilkan daya 2000 W selama 30 s. Total usaha yang dilakukan?',opts:['60.000 J','2000 J','30.000 J','600 J'],ans:0,exp:'W = P × t = 2000 × 30 = 60.000 J',formula:'W = P·t = 2000×30 = 60.000 J'},
+  {topic:'energi',diff:'hard',q:'Benda meluncur dari h=5m, gesekan membuang 30% energi. Kecepatan di bawah? (g=10)',opts:['√70 ≈ 8.37 m/s','10 m/s','7 m/s','√50 m/s'],ans:0,exp:'EK = 70%×EP = 0.7×mgh → v = √(2×0.7×10×5) = √70 ≈ 8.37 m/s',formula:'v = √(0.7×2gh) = √70 ≈ 8.37 m/s'},
+  // GELOMBANG
+  {topic:'gelombang',diff:'easy',q:'Gelombang bunyi termasuk gelombang...',opts:['Transversal','Longitudinal','Elektromagnetik','Mekanik transversal'],ans:1,exp:'Gelombang bunyi adalah gelombang longitudinal — arah getar sejajar dengan arah rambat.',formula:'Longitudinal: arah getar // arah rambat'},
+  {topic:'gelombang',diff:'easy',q:'Gelombang frekuensi 500 Hz merambat di udara (v=340 m/s). Panjang gelombangnya?',opts:['0.68 m','0.5 m','1 m','1.7 m'],ans:0,exp:'λ = v/f = 340/500 = 0.68 m',formula:'λ = v/f = 340/500 = 0.68 m'},
+  {topic:'gelombang',diff:'medium',q:'Sumber bunyi 400 Hz bergerak mendekati pendengar diam v=20 m/s (v_bunyi=340). f yang didengar?',opts:['425 Hz','378 Hz','400 Hz','440 Hz'],ans:0,exp:'f\' = f×v/(v-vs) = 400×340/320 = 425 Hz (sumber mendekat: v-vs)',formula:'f\' = 400×340/(340-20) = 425 Hz'},
+  {topic:'gelombang',diff:'hard',q:'Taraf intensitas 1 sumber = 50 dB. Taraf intensitas 100 sumber identik?',opts:['70 dB','150 dB','100 dB','55 dB'],ans:0,exp:'TI_total = TI₁ + 10·log(n) = 50 + 10·log(100) = 50+20 = 70 dB',formula:'TI = 50 + 10·log(100) = 70 dB'},
+  // LISTRIK
+  {topic:'listrik',diff:'easy',q:'Tegangan 12V, hambatan 3Ω. Arus yang mengalir?',opts:['4 A','36 A','0.25 A','9 A'],ans:0,exp:'Hukum Ohm: I = V/R = 12/3 = 4 A',formula:'I = V/R = 12/3 = 4 A'},
+  {topic:'listrik',diff:'easy',q:'R₁=4Ω dan R₂=6Ω dirangkai seri. R_total?',opts:['10 Ω','2.4 Ω','5 Ω','24 Ω'],ans:0,exp:'Rangkaian seri: R_total = R₁+R₂ = 4+6 = 10 Ω',formula:'R_seri = R₁ + R₂ = 10 Ω'},
+  {topic:'listrik',diff:'medium',q:'R₁=4Ω dan R₂=6Ω dirangkai paralel. R_total?',opts:['2.4 Ω','10 Ω','5 Ω','1.5 Ω'],ans:0,exp:'R_paralel = R₁R₂/(R₁+R₂) = 24/10 = 2.4 Ω',formula:'R = (4×6)/(4+6) = 2.4 Ω'},
+  {topic:'listrik',diff:'medium',q:'Lampu V=220V, R=484Ω. Daya lampu?',opts:['100 W','220 W','484 W','44 W'],ans:0,exp:'P = V²/R = 220²/484 = 48400/484 = 100 W',formula:'P = V²/R = 220²/484 = 100 W'},
+  {topic:'listrik',diff:'hard',q:'Dua muatan +4μC dan +9μC, jarak 6 cm. Dimana muatan −1μC harus diletakkan agar seimbang?',opts:['2.4 cm dari +4μC','3 cm dari +4μC','4 cm dari +9μC','1.5 cm dari +4μC'],ans:0,exp:'F₁=F₂: k(4×1)/x² = k(9×1)/(6-x)² → 4(6-x)²=9x² → x=2.4 cm dari +4μC',formula:'x/(6-x) = √(4/9) = 2/3 → x = 2.4 cm'},
+  // ENERGI EXTRA
+  {topic:'energi',diff:'easy',q:'Satuan daya dalam SI adalah...',opts:['Watt','Joule','Newton','Pascal'],ans:0,exp:'Daya diukur dalam Watt (W). 1 W = 1 J/s',formula:'P = W/t, satuan: Watt'},
+];
+
+// ===================== GAME STATE =====================
+let gameMode='classic',selectedTopics=['all'],currentQuestions=[],qIndex=0,score=0,streak=0,maxStreak=0,correctCount=0,lives=3,timerInterval=null,timeLeft=15,answered=false;
+
+function selectMode(m,el){
+  gameMode=m;
+  document.querySelectorAll('.mode-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function toggleTopic(t,el){
+  if(t==='all'){
+    selectedTopics=['all'];
+    document.querySelectorAll('.ts-btn').forEach(b=>b.classList.remove('selected'));
+    el.classList.add('selected');
+  } else {
+    const allBtn=document.querySelector('.ts-btn[data-topic="all"]');
+    allBtn.classList.remove('selected');
+    el.classList.toggle('selected');
+    selectedTopics=Array.from(document.querySelectorAll('.ts-btn.selected')).map(b=>b.dataset.topic).filter(t=>t!=='all');
+    if(selectedTopics.length===0){allBtn.classList.add('selected');selectedTopics=['all'];}
+  }
+}
+
+function startGame(){
+  let pool=selectedTopics.includes('all')?allQuestions:allQuestions.filter(q=>selectedTopics.includes(q.topic));
+  if(pool.length<5)pool=allQuestions;
+  pool=[...pool].sort(()=>Math.random()-0.5);
+  currentQuestions=pool.slice(0,gameMode==='classic'?10:gameMode==='speed'?15:999);
+  qIndex=0;score=0;streak=0;maxStreak=0;correctCount=0;lives=3;answered=false;
+  document.getElementById('game-setup').style.display='none';
+  document.getElementById('quiz-arena').classList.add('active');
+  document.getElementById('result-card').classList.remove('show');
+  document.getElementById('quiz-arena').scrollIntoView({behavior:'smooth'});
+  if(gameMode==='speed'){document.getElementById('timer-hud').style.display='block';}
+  else{document.getElementById('timer-hud').style.display='none';}
+  if(gameMode==='survival'){document.getElementById('lives-hud').style.display='block';updateLives();}
+  else{document.getElementById('lives-hud').style.display='none';}
+  renderQuestion();
+}
+
+function updateLives(){
+  const h=document.getElementById('hud-lives');
+  h.textContent='❤️'.repeat(lives)+'🖤'.repeat(3-lives);
+}
+
+function renderQuestion(){
+  if(qIndex>=currentQuestions.length){endGame();return;}
+  const q=currentQuestions[qIndex];answered=false;
+  document.getElementById('explanation').classList.remove('show');
+  document.getElementById('next-btn').classList.remove('show');
+  document.getElementById('result-card').classList.remove('show');
+  const diffColors={easy:'easy',medium:'medium',hard:'hard'};
+  const diffNames={easy:'MUDAH',medium:'SEDANG',hard:'SULIT'};
+  document.getElementById('q-diff').className='q-badge '+diffColors[q.diff];
+  document.getElementById('q-diff').textContent=diffNames[q.diff];
+  document.getElementById('q-text').textContent=q.q;
+  const qf=document.getElementById('q-formula');
+  if(q.formula){qf.textContent=q.formula;qf.style.display='inline-block';}
+  else qf.style.display='none';
+  const og=document.getElementById('options-grid');
+  og.innerHTML='';
+  const keys=['A','B','C','D'];
+  q.opts.forEach((o,i)=>{
+    const btn=document.createElement('button');
+    btn.className='opt-btn';
+    btn.innerHTML=`<span class="opt-key">${keys[i]}</span> ${o}`;
+    btn.onclick=()=>selectAnswer(i,btn);
+    og.appendChild(btn);
+  });
+  // HUD
+  document.getElementById('hud-q').textContent=`${qIndex+1}/${currentQuestions.length}`;
+  document.getElementById('hud-score').textContent=score;
+  document.getElementById('hud-streak').textContent=streak;
+  document.getElementById('progress-fill').style.width=`${qIndex/currentQuestions.length*100}%`;
+  if(gameMode==='speed'){startTimer();}
+}
+
+function startTimer(){
+  clearInterval(timerInterval);timeLeft=15;
+  document.getElementById('hud-timer').textContent=timeLeft;
+  document.getElementById('hud-timer').classList.remove('warn');
+  timerInterval=setInterval(()=>{
+    timeLeft--;
+    document.getElementById('hud-timer').textContent=timeLeft;
+    if(timeLeft<=5)document.getElementById('hud-timer').classList.add('warn');
+    if(timeLeft<=0){clearInterval(timerInterval);if(!answered)timeOut();}
+  },1000);
+}
+function timeOut(){
+  answered=true;
+  const q=currentQuestions[qIndex];
+  const btns=document.querySelectorAll('.opt-btn');
+  btns[q.ans].classList.add('correct');
+  btns.forEach(b=>b.classList.add('disabled'));
+  streak=0;
+  showFeedback(false);
+  showExplanation(q);
+  document.getElementById('next-btn').classList.add('show');
+}
+
+function selectAnswer(i,btn){
+  if(answered)return;
+  answered=true;
+  clearInterval(timerInterval);
+  const q=currentQuestions[qIndex];
+  const btns=document.querySelectorAll('.opt-btn');
+  btns.forEach(b=>b.classList.add('disabled'));
+  if(i===q.ans){
+    btn.classList.add('correct');
+    const pts=q.diff==='easy'?10:q.diff==='medium'?20:30;
+    const bonus=streak>=4?2:streak>=2?1.5:1;
+    score+=Math.round(pts*bonus);
+    streak++;maxStreak=Math.max(maxStreak,streak);correctCount++;
+    showFeedback(true);
+    if(streak===3||streak===5||streak===10)showCombo(streak);
+  } else {
+    btn.classList.add('wrong');
+    btns[q.ans].classList.add('correct');
+    streak=0;
+    if(gameMode==='survival'){lives--;updateLives();if(lives<=0){setTimeout(endGame,1500);return;}}
+    showFeedback(false);
+  }
+  document.getElementById('hud-score').textContent=score;
+  document.getElementById('hud-streak').textContent=streak;
+  showExplanation(q);
+  document.getElementById('next-btn').classList.add('show');
+}
+
+function showFeedback(correct){
+  const t=document.getElementById('feedback-toast');
+  t.className='feedback-toast '+(correct?'correct':'wrong');
+  t.textContent=correct?'✓ Betul! +poin':'✗ Salah!';
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),1500);
+}
+function showCombo(n){
+  const c=document.getElementById('combo-flash');
+  c.textContent=`🔥 COMBO x${n}!`;
+  c.className='combo-flash show';
+  setTimeout(()=>{c.classList.remove('show');c.classList.add('hide');setTimeout(()=>c.className='combo-flash',400);},1200);
+}
+function showExplanation(q){
+  document.getElementById('exp-text').textContent=q.exp;
+  const ef=document.getElementById('exp-formula');
+  if(q.formula){ef.textContent=q.formula;ef.style.display='inline-block';}
+  else ef.style.display='none';
+  document.getElementById('explanation').classList.add('show');
+}
+
+function nextQuestion(){
+  qIndex++;
+  if(gameMode==='survival'&&lives<=0){endGame();return;}
+  renderQuestion();
+}
+
+function endGame(){
+  clearInterval(timerInterval);
+  const pct=Math.round(correctCount/currentQuestions.length*100);
+  let emoji='🌟',title='Hebat!',sub='Terus semangat belajarnya!';
+  if(pct>=90){emoji='🏆';title='SEMPURNA!';sub='Kamu benar-benar menguasai fisika!';}
+  else if(pct>=70){emoji='🎉';title='Keren!';sub='Hampir sempurna, sedikit lagi!';}
+  else if(pct>=50){emoji='💪';title='Lumayan!';sub='Belajar lagi bagian yang salah ya!';}
+  else{emoji='📚';title='Ayo Belajar!';sub='Review materinya dulu, lalu coba lagi!';}
+  document.getElementById('result-emoji').textContent=emoji;
+  document.getElementById('result-title').textContent=title;
+  document.getElementById('result-sub').textContent=sub+` (${pct}% benar)`;
+  document.getElementById('rs-score').textContent=score;
+  document.getElementById('rs-correct').textContent=`${correctCount}/${currentQuestions.length}`;
+  document.getElementById('rs-streak').textContent=maxStreak;
+  document.querySelectorAll('.q-card,.options-grid,.explanation,.next-btn,.hud,.progress-bar').forEach(e=>e.style.display='none');
+  document.getElementById('result-card').classList.add('show');
+}
+
+function backToSetup(){
+  clearInterval(timerInterval);
+  document.querySelectorAll('.q-card,.options-grid,.explanation,.next-btn,.hud,.progress-bar').forEach(e=>e.style.display='');
+  document.getElementById('quiz-arena').classList.remove('active');
+  document.getElementById('game-setup').style.display='block';
+  document.getElementById('result-card').classList.remove('show');
+}
+
+// Keyboard shortcuts
+document.addEventListener('keydown',e=>{
+  if(!document.getElementById('quiz-arena').classList.contains('active'))return;
+  if(document.getElementById('result-card').classList.contains('show'))return;
+  const map={a:0,b:1,c:2,d:3};
+  if(map[e.key.toLowerCase()]!==undefined){
+    const btns=document.querySelectorAll('.opt-btn:not(.disabled)');
+    if(btns[map[e.key.toLowerCase()]])btns[map[e.key.toLowerCase()]].click();
+  }
+  if(e.key==='Enter'){const nb=document.getElementById('next-btn');if(nb.classList.contains('show'))nextQuestion();}
+});
+</script>
+</body>
+</html>
